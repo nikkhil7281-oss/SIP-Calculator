@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Calculate your Systematic Investment Plan (SIP) returns, invested principal, and estimated future wealth with interactive charts and yearly projections." />
+  <title>SIP Calculator — Systematic Investment Plan Estimator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M4 17L9.5 11.5L13.5 15.5L20 8" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M15 8H20V13" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">SIP Calculator</h1>
+          <p class="brand-subtitle">Systematic Investment Plan Estimator</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="currency-switcher" role="group" aria-label="Select currency">
+          <button type="button" class="currency-btn active" data-currency="INR" aria-pressed="true">₹ INR</button>
+          <button type="button" class="currency-btn" data-currency="USD" aria-pressed="false">$ USD</button>
+          <button type="button" class="currency-btn" data-currency="EUR" aria-pressed="false">€ EUR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="calculator-grid" aria-label="SIP Calculator">
+      <!-- Left Column: Inputs -->
+      <div class="card inputs-card">
+        <div class="card-header">
+          <h2>Investment Parameters</h2>
+          <button type="button" id="reset-btn" class="text-btn" title="Reset to default values">Reset</button>
+        </div>
+
+        <form id="sip-form" novalidate>
+          <!-- Monthly Investment Amount -->
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="monthly-investment">Monthly investment amount</label>
+              <div class="number-box">
+                <span class="unit-prefix" id="currency-prefix">₹</span>
+                <input
+                  type="number"
+                  id="monthly-investment"
+                  name="monthlyInvestment"
+                  min="500"
+                  max="1000000"
+                  step="500"
+                  value="10000"
+                  inputmode="numeric"
+                  aria-describedby="monthly-hint"
+                />
+              </div>
+            </div>
+            <input
+              type="range"
+              id="monthly-investment-range"
+              min="500"
+              max="200000"
+              step="500"
+              value="10000"
+              aria-label="Monthly investment amount slider"
+            />
+            <div class="range-scale" id="monthly-hint">
+              <span id="min-monthly-label">₹500</span>
+              <span id="max-monthly-label">₹2,00,000+</span>
+            </div>
+            <p class="error-msg" id="monthly-error" role="alert"></p>
+          </div>
+
+          <!-- Expected Annual Return -->
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="annual-return">Expected annual return (p.a.)</label>
+              <div class="number-box">
+                <input
+                  type="number"
+                  id="annual-return"
+                  name="annualReturn"
+                  min="0"
+                  max="35"
+                  step="0.5"
+                  value="12"
+                  inputmode="decimal"
+                  aria-describedby="return-hint"
+                />
+                <span class="unit-suffix">%</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="annual-return-range"
+              min="1"
+              max="30"
+              step="0.5"
+              value="12"
+              aria-label="Expected annual return slider"
+            />
+            <div class="range-scale" id="return-hint">
+              <span>1%</span>
+              <span>30%</span>
+            </div>
+            <p class="error-msg" id="return-error" role="alert"></p>
+          </div>
+
+          <!-- Investment Duration -->
+          <div class="input-group">
+            <div class="input-label-row">
+              <label for="duration-years">Investment duration</label>
+              <div class="number-box">
+                <input
+                  type="number"
+                  id="duration-years"
+                  name="durationYears"
+                  min="1"
+                  max="40"
+                  step="1"
+                  value="10"
+                  inputmode="numeric"
+                  aria-describedby="duration-hint"
+                />
+                <span class="unit-suffix">Yr</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="duration-years-range"
+              min="1"
+              max="40"
+              step="1"
+              value="10"
+              aria-label="Investment duration slider"
+            />
+            <div class="range-scale" id="duration-hint">
+              <span>1 Yr</span>
+              <span>40 Yrs</span>
+            </div>
+            <p class="error-msg" id="duration-error" role="alert"></p>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="presets-bar" aria-label="Quick investment presets">
+            <span class="presets-label">Quick scenarios:</span>
+            <div class="presets-list">
+              <button type="button" class="preset-chip" data-monthly="5000" data-rate="12" data-years="10">Starter (5k · 10y)</button>
+              <button type="button" class="preset-chip active" data-monthly="10000" data-rate="12" data-years="10">Balanced (10k · 10y)</button>
+              <button type="button" class="preset-chip" data-monthly="25000" data-rate="14" data-years="20">Wealth Builder (25k · 20y)</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Results & Visual Breakdown -->
+      <div class="card results-card" aria-live="polite">
+        <div class="hero-metric">
+          <span class="metric-eyebrow">Estimated investment amount</span>
+          <div class="hero-value" id="total-value">₹23,23,391</div>
+          <p class="hero-caption" id="summary-caption">
+            After 10 years at 12% p.a., your wealth grows by <strong id="gain-multiplier">1.94×</strong>
+          </p>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="metric-tile principal-tile">
+            <div class="tile-label">
+              <span class="dot dot-principal" aria-hidden="true"></span>
+              Invested principal
+            </div>
+            <div class="tile-value" id="invested-principal">₹12,00,000</div>
+            <div class="tile-share" id="principal-share">51.6% of total</div>
+          </div>
+
+          <div class="metric-tile returns-tile">
+            <div class="tile-label">
+              <span class="dot dot-returns" aria-hidden="true"></span>
+              Potential returns
+            </div>
+            <div class="tile-value" id="potential-returns">₹11,23,391</div>
+            <div class="tile-share" id="returns-share">48.4% of total</div>
+          </div>
+        </div>
+
+        <!-- Donut Chart -->
+        <div class="donut-section">
+          <div class="donut-wrapper">
+            <svg class="donut-svg" viewBox="0 0 180 180" role="img" aria-label="Portfolio split between invested principal and potential returns">
+              <circle class="donut-track" cx="90" cy="90" r="68" />
+              <circle class="donut-segment-principal" id="donut-principal" cx="90" cy="90" r="68" />
+              <circle class="donut-segment-returns" id="donut-returns" cx="90" cy="90" r="68" />
+            </svg>
+            <div class="donut-center">
+              <span class="donut-center-label">Total Gain</span>
+              <span class="donut-center-value" id="donut-gain-pct">+93.6%</span>
+            </div>
+          </div>
+
+          <div class="donut-legend">
+            <div class="legend-item">
+              <span class="dot dot-principal" aria-hidden="true"></span>
+              <div>
+                <div class="legend-title">Invested Principal</div>
+                <div class="legend-sub" id="legend-principal-sub">120 monthly installments</div>
+              </div>
+            </div>
+            <div class="legend-item">
+              <span class="dot dot-returns" aria-hidden="true"></span>
+              <div>
+                <div class="legend-title">Potential Returns</div>
+                <div class="legend-sub" id="legend-returns-sub">Compounded monthly</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Year-by-Year Growth Projection -->
+    <section class="card projection-card" aria-label="Yearly growth projection">
+      <div class="projection-header">
+        <div>
+          <h2>Year-by-Year Growth Projection</h2>
+          <p class="section-sub">How compounding accelerates your returns over time</p>
+        </div>
+        <div class="view-toggle" role="tablist" aria-label="Projection view">
+          <button type="button" class="toggle-btn active" role="tab" aria-selected="true" data-view="chart">Chart</button>
+          <button type="button" class="toggle-btn" role="tab" aria-selected="false" data-view="table">Schedule</button>
+        </div>
+      </div>
+
+      <div id="chart-panel" class="chart-panel">
+        <div class="chart-canvas-wrap">
+          <canvas id="growth-chart" aria-label="Stacked bar chart showing invested principal and returns per year"></canvas>
+          <div id="chart-tooltip" class="chart-tooltip" role="status" hidden></div>
+        </div>
+      </div>
+
+      <div id="table-panel" class="table-panel" hidden>
+        <div class="table-scroll">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Invested Principal</th>
+                <th>Potential Returns</th>
+                <th>Estimated Value</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
